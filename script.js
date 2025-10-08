@@ -1,74 +1,64 @@
-// Lista de tips diarios
+// ==== MENÚ ACTIVO ====
+const navLinks = document.querySelectorAll("nav a");
+navLinks.forEach(link => {
+  link.addEventListener("click", () => {
+    navLinks.forEach(l => l.classList.remove("active"));
+    link.classList.add("active");
+  });
+});
+
+// ==== TIPS DEL DÍA ====
 const tips = [
   "Bebe al menos 2 litros de agua al día.",
-  "Duerme entre 7 y 8 horas cada noche.",
-  "Camina al menos 30 minutos diarios.",
-  "Practica respiración consciente durante 5 minutos.",
-  "Consume frutas y verduras en cada comida.",
-  "Evita el exceso de azúcares y grasas.",
-  "Mantén una postura correcta al trabajar.",
-  "Dedica tiempo a un pasatiempo relajante."
+  "Realiza estiramientos cada mañana.",
+  "Evita el exceso de cafeína.",
+  "Tómate 10 minutos diarios para meditar.",
+  "Agradece algo cada día."
 ];
-
-// Seleccionar tip aleatorio
 function mostrarTipAleatorio() {
-  const tipDelDia = tips[Math.floor(Math.random() * tips.length)];
-  const tipsGrid = document.getElementById("tips-grid");
-  
-  // Mostrar solo 1 tip aleatorio destacado
-  tipsGrid.innerHTML = `<div class="card">🌟 Tip del día: ${tipDelDia}</div>`;
+  const tip = tips[Math.floor(Math.random() * tips.length)];
+  document.getElementById("tips-grid").innerHTML = `<div class="card">🌟 ${tip}</div>`;
 }
-
-// Ejecutar al cargar la página
 window.onload = mostrarTipAleatorio;
 
-// Espera a que el DOM cargue
-document.addEventListener("DOMContentLoaded", () => {
-  const formPerfil = document.querySelector("#perfil form");
-  const inputFoto = document.querySelector("#foto");
-  const inputNombre = document.querySelector("#nombre");
-  const inputIntereses = document.querySelector("#intereses");
+// ==== PERFIL LOCALSTORAGE ====
+const formPerfil = document.querySelector("#perfil form");
+formPerfil.addEventListener("submit", e => {
+  e.preventDefault();
+  const nombre = document.getElementById("nombre").value;
+  const intereses = document.getElementById("intereses").value;
+  localStorage.setItem("perfil", JSON.stringify({ nombre, intereses }));
+  alert("✅ Perfil guardado con éxito");
+});
 
-  // Cargar datos guardados en localStorage
-  if (localStorage.getItem("perfil")) {
-    const perfil = JSON.parse(localStorage.getItem("perfil"));
-    inputNombre.value = perfil.nombre || "";
-    inputIntereses.value = perfil.intereses || "";
+// ==== VALIDACIÓN DE FORMULARIOS ====
+document.getElementById("registerForm").addEventListener("submit", e => {
+  e.preventDefault();
+  alert("Registro exitoso ✅ Bienvenido a Salud Integral");
+});
+document.getElementById("loginForm").addEventListener("submit", e => {
+  e.preventDefault();
+  alert("Inicio de sesión correcto 🔑");
+});
 
-    // Mostrar imagen previa si existe
-    if (perfil.foto) {
-      const imgPreview = document.createElement("img");
-      imgPreview.src = perfil.foto;
-      imgPreview.alt = "Foto de perfil";
-      imgPreview.style.width = "120px";
-      imgPreview.style.borderRadius = "50%";
-      formPerfil.insertBefore(imgPreview, inputFoto);
-    }
-  }
-
-  // Guardar datos en localStorage al enviar
-  formPerfil.addEventListener("submit", (e) => {
-    e.preventDefault();
-
-    const reader = new FileReader();
-    if (inputFoto.files[0]) {
-      reader.readAsDataURL(inputFoto.files[0]);
-      reader.onload = () => {
-        saveProfile(reader.result);
-      };
-    } else {
-      saveProfile();
-    }
-  });
-
-  function saveProfile(fotoBase64 = null) {
-    const perfil = {
-      nombre: inputNombre.value,
-      intereses: inputIntereses.value,
-      foto: fotoBase64 || (localStorage.getItem("perfil") ? JSON.parse(localStorage.getItem("perfil")).foto : null)
-    };
-
-    localStorage.setItem("perfil", JSON.stringify(perfil));
-    alert("✅ Perfil guardado con éxito.");
+// ==== PROGRESO DEL USUARIO ====
+let progreso = 40;
+const barra = document.getElementById("progressBar");
+document.getElementById("aumentarProgreso").addEventListener("click", () => {
+  if (progreso < 100) {
+    progreso += 10;
+    barra.style.width = progreso + "%";
+  } else {
+    alert("🎉 ¡Felicidades! Has completado tu meta semanal.");
   }
 });
+
+let index = 0;
+const images = document.querySelectorAll('.carousel img');
+
+function nextSlide() {
+  index = (index + 1) % images.length;
+  document.querySelector('.carousel').style.transform = `translateX(-${index * 100}%)`;
+}
+
+setInterval(nextSlide, 4000);
